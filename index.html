@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PGA VIC – Facebook Ads Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="8" height="8" rx="2" fill="#4F6EF7"/><rect x="12" y="2" width="8" height="8" rx="2" fill="#8B5CF6" opacity=".7"/><rect x="2" y="12" width="8" height="8" rx="2" fill="#4F6EF7" opacity=".5"/><rect x="12" y="12" width="8" height="8" rx="2" fill="#4F6EF7" opacity=".3"/></svg>
+      </div>
+      <div class="logo-text-wrap">
+        <span class="logo-primary">PGA VIC</span>
+        <span class="logo-secondary">Ads Intelligence</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="nav-item active" data-section="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Overview</span>
+      </li>
+      <li class="nav-item" data-section="campaigns">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM3 9h18M9 3v18"/></svg>
+        <span>Campaigns</span>
+      </li>
+      <li class="nav-item" data-section="ads">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        <span>Ad Performance</span>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="account-badge">
+        <div class="account-dot"></div>
+        <div>
+          <div class="account-name">PGA VIC – CMM</div>
+          <div class="account-source">Meta Ads · Windsor.ai</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Weekly Report</h1>
+        <span class="sync-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Synced Apr 23, 2026 · Partial week (Mon–Thu)
+        </span>
+      </div>
+      <div class="topbar-right">
+        <select id="weekToggle" class="week-select">
+          <option value="current">Week of Apr 20–26, 2026</option>
+          <option value="previous" disabled>Prev Week — No data (new campaigns)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Scrollable content -->
+    <div class="content-scroll">
+
+      <!-- Alerts Zone -->
+      <div id="alertsZone" class="alerts-zone"></div>
+
+      <!-- KPI Cards Row -->
+      <section class="kpi-row" id="kpiRow"></section>
+
+      <!-- Charts Row -->
+      <section class="charts-row">
+        <div class="chart-card" id="cpmChartWrap">
+          <div class="chart-header">
+            <h3 class="chart-title">CPM by Campaign</h3>
+            <span class="chart-sub">Weighted avg cost per 1K impressions</span>
+          </div>
+          <div class="chart-body"><canvas id="cpmChart" height="180"></canvas></div>
+        </div>
+        <div class="chart-card" id="spendChartWrap">
+          <div class="chart-header">
+            <h3 class="chart-title">Spend Distribution</h3>
+            <span class="chart-sub">Share of total $205.05 budget</span>
+          </div>
+          <div class="chart-body"><canvas id="spendChart" height="180"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Campaign Cards -->
+      <section class="campaigns-section" id="campaignsSection">
+        <div class="section-header">
+          <h2 class="section-title">Campaigns</h2>
+          <span class="section-meta" id="campaignCount"></span>
+        </div>
+        <div class="campaigns-grid" id="campaignsGrid"></div>
+      </section>
+
+      <!-- Ad Performance Table -->
+      <section class="table-section" id="tableSection">
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <h2 class="section-title">Ad Performance</h2>
+            <span class="section-meta" id="adCount"></span>
+          </div>
+          <div class="toolbar-right">
+            <div class="search-wrap">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" placeholder="Search…" class="search-input" autocomplete="off">
+            </div>
+            <select id="campaignFilter" class="filter-select">
+              <option value="">All Campaigns</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="ads-table" id="adsTable">
+            <thead>
+              <tr>
+                <th class="sortable th-campaign" data-col="campaign_name">Campaign <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-adset" data-col="adset_name">Ad Set <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-ad" data-col="ad_name">Ad <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="spend">Spend <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="impressions">Impr. <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="reach">Reach <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="frequency">Freq. <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="cpm">CPM <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="ctr">CTR <span class="sort-arrow">↕</span></th>
+                <th class="sortable th-num" data-col="link_clicks">Clicks <span class="sort-arrow">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="adsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="paginationBar"></div>
+      </section>
+
+    </div><!-- /content-scroll -->
+  </main>
+</div><!-- /app -->
+
+<!-- ── EMBEDDED DATA ── -->
+<script>
+const dashboardData = {
+  meta: {
+    account: "PGA VIC – CMM",
+    platform: "Facebook Ads",
+    source: "Windsor.ai",
+    currentWeek: { from: "2026-04-20", to: "2026-04-26", label: "Apr 20–26, 2026", partial: true, partialNote: "Partial week — data through Apr 23 (Thu)" },
+    previousWeek: { from: "2026-04-13", to: "2026-04-19", label: "Apr 13–19, 2026", noData: true },
+    generatedAt: "2026-04-23T00:00:00"
+  },
+
+  current: {
+    ads: [
+      { campaign_name:"Election Nepean", adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"Carousel", spend:40.01, impressions:10313, reach:8998, frequency:1.1461, leads:0, cpl:null, cpm:3.8796, cpc:2.1058, ctr:0.0018, link_clicks:12 },
+      { campaign_name:"Election Nepean", adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"17 Community pharmacies servicing Video", spend:8.65, impressions:2010, reach:1865, frequency:1.0777, leads:0, cpl:null, cpm:4.3035, cpc:1.73, ctr:0.0025, link_clicks:0 },
+      { campaign_name:"Election Nepean", adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"Affordable care and easy access", spend:31.33, impressions:7590, reach:7229, frequency:1.0499, leads:0, cpl:null, cpm:4.1278, cpc:2.0887, ctr:0.002, link_clicks:8 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Secondary - Elderly - Metro", ad_name:"Elderly Only Ad", spend:27.27, impressions:12876, reach:12639, frequency:1.0188, leads:0, cpl:null, cpm:2.1179, cpc:1.6041, ctr:0.0013, link_clicks:13 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"Don't let the flu season slow you down.", spend:0.01, impressions:23, reach:23, frequency:1.0, leads:0, cpl:null, cpm:0.4348, cpc:null, ctr:0.0, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"Pressed for time? Your local pharmacist has you covered.", spend:3.11, impressions:1382, reach:1382, frequency:1.0, leads:0, cpl:null, cpm:2.2504, cpc:3.11, ctr:0.0007, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"Your local community pharmacist", spend:7.30, impressions:3002, reach:3002, frequency:1.0, leads:0, cpl:null, cpm:2.4317, cpc:7.30, ctr:0.0003, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"Don't put off getting treated for everyday conditions", spend:4.75, impressions:2028, reach:2028, frequency:1.0, leads:0, cpl:null, cpm:2.3422, cpc:1.1875, ctr:0.002, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"This flu season is expected to be a bad one. - Copy", spend:2.25, impressions:1132, reach:1074, frequency:1.054, leads:0, cpl:null, cpm:1.9876, cpc:1.125, ctr:0.0018, link_clicks:2 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Soft Male - 22-35 - Metro", ad_name:"From uncomplicated UTIs", spend:13.29, impressions:5897, reach:5735, frequency:1.0282, leads:0, cpl:null, cpm:2.2537, cpc:4.43, ctr:0.0005, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 22-35 - Metro", ad_name:"Don't let the flu season slow you down.", spend:0.32, impressions:147, reach:146, frequency:1.0068, leads:0, cpl:null, cpm:2.1769, cpc:0.32, ctr:0.0068, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 22-35 - Metro", ad_name:"Your local community pharmacist", spend:10.46, impressions:4034, reach:4034, frequency:1.0, leads:0, cpl:null, cpm:2.593, cpc:10.46, ctr:0.0002, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 22-35 - Metro", ad_name:"From uncomplicated UTIs", spend:12.30, impressions:4864, reach:4864, frequency:1.0, leads:0, cpl:null, cpm:2.5288, cpc:3.075, ctr:0.0008, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 22-35 - Metro", ad_name:"Life is busy", spend:11.10, impressions:7977, reach:7812, frequency:1.0211, leads:0, cpl:null, cpm:1.3915, cpc:1.3875, ctr:0.001, link_clicks:8 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 25-55 - Metro", ad_name:"Don't let the flu season slow you down.", spend:0.54, impressions:218, reach:214, frequency:1.0187, leads:0, cpl:null, cpm:2.4771, cpc:0.27, ctr:0.0092, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 25-55 - Metro", ad_name:"Life is busy", spend:12.22, impressions:7686, reach:7318, frequency:1.0503, leads:0, cpl:null, cpm:1.5899, cpc:1.0183, ctr:0.0016, link_clicks:12 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 25-55 - Metro", ad_name:"From uncomplicated UTIs", spend:5.50, impressions:2133, reach:2117, frequency:1.0076, leads:0, cpl:null, cpm:2.5785, cpc:2.75, ctr:0.0009, link_clicks:0 },
+      { campaign_name:"PGA VIC– Statewide - Awareness - 22/Apr/2026 New", adset_name:"Primary - Women - 25-55 - Metro", ad_name:"Your local community pharmacist", spend:14.64, impressions:5543, reach:5543, frequency:1.0, leads:0, cpl:null, cpm:2.6412, cpc:3.66, ctr:0.0007, link_clicks:1 }
+    ]
+  },
+
+  previous: {
+    ads: []
+  }
+};
+</script>
+<script src="script.js"></script>
+</body>
+</html>
