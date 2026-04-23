@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGA VIC – Facebook Ads Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0A0A0F;--sur:#111118;--sur2:#18181F;--sur3:#1F1F28;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.12);
+  --t1:#F0F0F5;--t2:#8A8A9A;--t3:#55556A;
+  --blue:#4F6EF7;--blueDim:rgba(79,110,247,.15);
+  --purp:#8B5CF6;--purpDim:rgba(139,92,246,.15);
+  --grn:#10B981;--grnDim:rgba(16,185,129,.15);
+  --amb:#F59E0B;--ambDim:rgba(245,158,11,.15);
+  --red:#EF4444;--redDim:rgba(239,68,68,.15);
+  --sw:220px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--t1);font-family:'JetBrains Mono',monospace;line-height:1.5;overflow:hidden;height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);flex-shrink:0;background:var(--sur);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:20px 12px;gap:8px}
+.s-logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+.s-icon{width:36px;height:36px;background:var(--sur2);border-radius:10px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);flex-shrink:0}
+.s-name{display:block;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:var(--t1);letter-spacing:-.02em}
+.s-sub{display:block;font-size:10px;color:var(--t3);letter-spacing:.02em}
+.s-nav{list-style:none;display:flex;flex-direction:column;gap:2px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:12px;font-weight:500;transition:all .15s}
+.nav-item:hover{background:var(--sur2);color:var(--t1)}
+.nav-item.active{background:var(--blueDim);color:var(--blue)}
+.s-foot{padding-top:12px;border-top:1px solid var(--bd);margin-top:auto}
+.acct{display:flex;align-items:center;gap:8px;padding:8px}
+.acct-dot{width:7px;height:7px;background:var(--grn);border-radius:50%;flex-shrink:0;box-shadow:0 0 6px var(--grn)}
+.acct-name{font-size:11px;font-weight:600;color:var(--t1)}
+.acct-src{font-size:10px;color:var(--t3);margin-top:1px}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--bd);background:var(--sur);flex-shrink:0;gap:16px}
+.topbar-l{display:flex;align-items:center;gap:14px}
+.pg-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.03em}
+.sync-tag{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t3);background:var(--sur2);padding:3px 10px;border-radius:20px;border:1px solid var(--bd)}
+.wk-sel{background:var(--sur2);border:1px solid var(--bd2);color:var(--t1);border-radius:8px;padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;cursor:pointer;outline:none}
+.wk-sel:hover{border-color:var(--blue)}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px 28px;display:flex;flex-direction:column;gap:24px;scrollbar-width:thin;scrollbar-color:var(--sur3) transparent}
+.scroll::-webkit-scrollbar{width:5px}
+.scroll::-webkit-scrollbar-thumb{background:var(--sur3);border-radius:10px}
+
+/* ALERTS */
+.alerts-zone{display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:8px;border-left:3px solid;animation:up .3s ease}
+.a-warn{background:var(--ambDim);border-color:var(--amb)}
+.a-info{background:var(--blueDim);border-color:var(--blue)}
+.a-ok{background:var(--grnDim);border-color:var(--grn)}
+.a-ico{font-size:15px;flex-shrink:0;margin-top:1px}
+.a-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--t1);margin-bottom:3px}
+.a-body{font-size:11px;color:var(--t2);line-height:1.6}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi-card{background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;opacity:0;transform:translateY(12px);animation:up .4s ease forwards;transition:border-color .2s,box-shadow .2s}
+.kpi-card:hover{border-color:var(--bd2);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--blue));opacity:.8}
+.kpi-lbl{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--t1);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-s{font-size:10px;color:var(--t3)}
+.wow{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:var(--sur2);color:var(--t3)}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-card{background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;opacity:0;animation:up .4s .18s ease forwards}
+.ch-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-.02em;margin-bottom:4px}
+.ch-sub{font-size:10px;color:var(--t3);display:block;margin-bottom:14px}
+
+/* SECTION */
+.sec-hdr{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.sec-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t1);letter-spacing:-.02em}
+.sec-meta{font-size:11px;color:var(--t3)}
+
+/* CAMPAIGN CARDS */
+.camp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.camp-card{background:var(--sur);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;opacity:0;animation:up .4s .28s ease forwards;transition:border-color .2s}
+.camp-card:hover{border-color:var(--bd2)}
+.camp-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.camp-name{font-size:12px;font-weight:600;color:var(--t1);line-height:1.4;flex:1}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;flex-shrink:0;background:var(--grnDim);color:var(--grn)}
+.camp-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cm-lbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.cm-val{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--t1);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cm-sub{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* TABLE */
+.tbl-section{background:var(--sur);border:1px solid var(--bd);border-radius:14px;overflow:hidden;opacity:0;animation:up .4s .36s ease forwards}
+.tbl-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--bd);gap:16px;flex-wrap:wrap}
+.tbl-l{display:flex;align-items:baseline;gap:10px}
+.tbl-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.s-wrap{position:relative;display:flex;align-items:center}
+.s-ico{position:absolute;left:9px;color:var(--t3);pointer-events:none}
+.s-inp{background:var(--sur2);border:1px solid var(--bd);border-radius:5px;color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 10px 6px 28px;width:200px;outline:none;transition:border-color .15s}
+.s-inp:focus{border-color:var(--blue)}
+.s-inp::placeholder{color:var(--t3)}
+.f-sel{background:var(--sur2);border:1px solid var(--bd);border-radius:5px;color:var(--t2);font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 10px;outline:none;cursor:pointer;max-width:190px}
+.f-sel:focus{border-color:var(--blue)}
+.tbl-wrap{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--sur3) transparent}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{background:var(--sur2);padding:10px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid var(--bd);user-select:none}
+thead th.r{text-align:right}
+.srt{cursor:pointer;transition:color .15s}
+.srt:hover{color:var(--t1)}
+.srt.sa,.srt.sd{color:var(--blue)}
+.arr{opacity:.4;font-size:9px}
+.srt.sa .arr,.srt.sd .arr{opacity:1}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .1s}
+tbody tr:hover{background:var(--sur2)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:10px 14px;color:var(--t1);vertical-align:middle;white-space:nowrap}
+tbody td.r{text-align:right;font-variant-numeric:tabular-nums}
+.tdim{font-size:10px;color:var(--t2);max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.tad{font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.cpmbadge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+.cl{background:var(--grnDim);color:var(--grn)}
+.cm{background:var(--ambDim);color:var(--amb)}
+.ch{background:var(--redDim);color:var(--red)}
+.pag-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--bd);background:var(--sur2);font-size:11px;color:var(--t3)}
+.pag-ctrls{display:flex;gap:4px}
+.pgbtn{background:var(--sur);border:1px solid var(--bd);color:var(--t2);font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .15s}
+.pgbtn:hover{border-color:var(--blue);color:var(--blue)}
+.pgbtn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pgbtn:disabled{opacity:.3;cursor:not-allowed}
+
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<nav class="sidebar">
+  <div class="s-logo">
+    <div class="s-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="2" width="8" height="8" rx="2" fill="#4F6EF7"/><rect x="12" y="2" width="8" height="8" rx="2" fill="#8B5CF6" opacity=".7"/><rect x="2" y="12" width="8" height="8" rx="2" fill="#4F6EF7" opacity=".5"/><rect x="12" y="12" width="8" height="8" rx="2" fill="#4F6EF7" opacity=".3"/></svg>
+    </div>
+    <div><span class="s-name">PGA VIC</span><span class="s-sub">Ads Intelligence</span></div>
+  </div>
+  <ul class="s-nav">
+    <li class="nav-item active" data-target="kpiRow">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Overview</span>
+    </li>
+    <li class="nav-item" data-target="campSec">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <span>Campaigns</span>
+    </li>
+    <li class="nav-item" data-target="tblSec">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Ad Performance</span>
+    </li>
+  </ul>
+  <div class="s-foot">
+    <div class="acct">
+      <div class="acct-dot"></div>
+      <div><div class="acct-name">PGA VIC – CMM</div><div class="acct-src">Meta Ads · Windsor.ai</div></div>
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-l">
+      <h1 class="pg-title">Weekly Report</h1>
+      <span class="sync-tag">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Synced Apr 23, 2026 · Partial week (Mon–Thu)
+      </span>
+    </div>
+    <select id="wkSel" class="wk-sel">
+      <option value="current">Week of Apr 20–26, 2026</option>
+      <option value="previous" disabled>Prev Week — No data</option>
+    </select>
+  </header>
+
+  <div class="scroll" id="scr">
+    <div id="alertsZone" class="alerts-zone"></div>
+
+    <section class="kpi-row" id="kpiRow"></section>
+
+    <section class="charts-row">
+      <div class="chart-card">
+        <div class="ch-title">CPM by Campaign</div>
+        <span class="ch-sub">Weighted avg cost per 1,000 impressions</span>
+        <canvas id="cpmC" height="190"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="ch-title">Spend Distribution</div>
+        <span class="ch-sub">Share of total $205.05 weekly spend</span>
+        <canvas id="spndC" height="190"></canvas>
+      </div>
+    </section>
+
+    <section id="campSec">
+      <div class="sec-hdr">
+        <h2 class="sec-title">Campaigns</h2>
+        <span class="sec-meta" id="campMeta"></span>
+      </div>
+      <div class="camp-grid" id="campGrid"></div>
+    </section>
+
+    <section class="tbl-section" id="tblSec">
+      <div class="tbl-bar">
+        <div class="tbl-l">
+          <h2 class="sec-title">Ad Performance</h2>
+          <span class="sec-meta" id="adMeta"></span>
+        </div>
+        <div class="tbl-r">
+          <div class="s-wrap">
+            <svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="srch" placeholder="Search…" class="s-inp" autocomplete="off">
+          </div>
+          <select id="campF" class="f-sel"><option value="">All Campaigns</option></select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th class="srt" data-c="campaign_name">Campaign <span class="arr">↕</span></th>
+            <th class="srt" data-c="adset_name">Ad Set <span class="arr">↕</span></th>
+            <th class="srt" data-c="ad_name">Ad <span class="arr">↕</span></th>
+            <th class="srt r" data-c="spend">Spend <span class="arr">↕</span></th>
+            <th class="srt r" data-c="impressions">Impr. <span class="arr">↕</span></th>
+            <th class="srt r" data-c="reach">Reach <span class="arr">↕</span></th>
+            <th class="srt r" data-c="frequency">Freq. <span class="arr">↕</span></th>
+            <th class="srt r" data-c="cpm">CPM <span class="arr">↕</span></th>
+            <th class="srt r" data-c="ctr">CTR <span class="arr">↕</span></th>
+            <th class="srt r" data-c="link_clicks">Clicks <span class="arr">↕</span></th>
+          </tr></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+      <div class="pag-bar" id="pagBar"></div>
+    </section>
+  </div>
+</main>
+</div>
+
+<script>
+/* ── DATA ── */
+const D = {
+  current: { ads: [
+    {campaign_name:"Election Nepean",             adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"Carousel",                                                  spend:40.01,impressions:10313,reach:8998, frequency:1.1461,cpm:3.8796,ctr:0.0018,link_clicks:12},
+    {campaign_name:"Election Nepean",             adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"17 Community pharmacies servicing Video",                   spend:8.65, impressions:2010, reach:1865, frequency:1.0777,cpm:4.3035,ctr:0.0025,link_clicks:0 },
+    {campaign_name:"Election Nepean",             adset_name:"Primary health decision-makers 25-55 including Elderly", ad_name:"Affordable care and easy access",                            spend:31.33,impressions:7590, reach:7229, frequency:1.0499,cpm:4.1278,ctr:0.0020,link_clicks:8 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Secondary - Elderly - Metro",                            ad_name:"Elderly Only Ad",                                           spend:27.27,impressions:12876,reach:12639,frequency:1.0188,cpm:2.1179,ctr:0.0013,link_clicks:13},
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"Don't let the flu season slow you down.",                   spend:0.01, impressions:23,   reach:23,   frequency:1.0000,cpm:0.4348,ctr:0.0000,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"Pressed for time? Your local pharmacist has you covered.",  spend:3.11, impressions:1382, reach:1382, frequency:1.0000,cpm:2.2504,ctr:0.0007,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"Your local community pharmacist",                           spend:7.30, impressions:3002, reach:3002, frequency:1.0000,cpm:2.4317,ctr:0.0003,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"Don't put off getting treated for everyday conditions",      spend:4.75, impressions:2028, reach:2028, frequency:1.0000,cpm:2.3422,ctr:0.0020,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"This flu season is expected to be a bad one. - Copy",       spend:2.25, impressions:1132, reach:1074, frequency:1.0540,cpm:1.9876,ctr:0.0018,link_clicks:2 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Soft Male - 22-35 - Metro",                    ad_name:"From uncomplicated UTIs",                                   spend:13.29,impressions:5897, reach:5735, frequency:1.0282,cpm:2.2537,ctr:0.0005,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 22-35 - Metro",                        ad_name:"Don't let the flu season slow you down.",                   spend:0.32, impressions:147,  reach:146,  frequency:1.0068,cpm:2.1769,ctr:0.0068,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 22-35 - Metro",                        ad_name:"Your local community pharmacist",                           spend:10.46,impressions:4034, reach:4034, frequency:1.0000,cpm:2.5930,ctr:0.0002,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 22-35 - Metro",                        ad_name:"From uncomplicated UTIs",                                   spend:12.30,impressions:4864, reach:4864, frequency:1.0000,cpm:2.5288,ctr:0.0008,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 22-35 - Metro",                        ad_name:"Life is busy",                                              spend:11.10,impressions:7977, reach:7812, frequency:1.0211,cpm:1.3915,ctr:0.0010,link_clicks:8 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 25-55 - Metro",                        ad_name:"Don't let the flu season slow you down.",                   spend:0.54, impressions:218,  reach:214,  frequency:1.0187,cpm:2.4771,ctr:0.0092,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 25-55 - Metro",                        ad_name:"Life is busy",                                              spend:12.22,impressions:7686, reach:7318, frequency:1.0503,cpm:1.5899,ctr:0.0016,link_clicks:12},
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 25-55 - Metro",                        ad_name:"From uncomplicated UTIs",                                   spend:5.50, impressions:2133, reach:2117, frequency:1.0076,cpm:2.5785,ctr:0.0009,link_clicks:0 },
+    {campaign_name:"PGA VIC– Statewide Awareness",adset_name:"Primary - Women - 25-55 - Metro",                        ad_name:"Your local community pharmacist",                           spend:14.64,impressions:5543, reach:5543, frequency:1.0000,cpm:2.6412,ctr:0.0007,link_clicks:1 }
+  ]},
+  previous: { ads: [] }
+};
+
+/* ── STATE ── */
+let week='current', sc='spend', sd='desc', fc='', sq='', pg=1;
+const PS=10;
+let chCPM=null, chSpnd=null;
+
+/* ── FMT ── */
+const cur  = v => v==null?'—':'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const intF = v => v==null?'—':Math.round(v).toLocaleString('en-AU');
+const freq = v => v==null?'—':v.toFixed(2);
+const pct  = v => v==null?'—':(v*100).toFixed(2)+'%';
+const trn  = (s,n=26)=>s.length>n?s.slice(0,n-1)+'…':s;
+const G    = id => document.getElementById(id);
+
+/* ── AGGREGATE ── */
+function camps(ads){
+  const m={};
+  ads.forEach(a=>{
+    if(!m[a.campaign_name])m[a.campaign_name]={name:a.campaign_name,spend:0,impr:0,reach:0,clk:0,n:0};
+    const c=m[a.campaign_name];
+    c.spend+=a.spend;c.impr+=a.impressions;c.reach+=a.reach;c.clk+=(a.link_clicks||0);c.n++;
+  });
+  return Object.values(m).map(c=>({...c,freq:c.reach>0?c.impr/c.reach:null,cpm:c.impr>0?(c.spend/c.impr)*1000:null}));
+}
+function totals(ads){
+  const t=ads.reduce((a,r)=>({spend:a.spend+r.spend,impr:a.impr+r.impressions,reach:a.reach+r.reach,clk:a.clk+(r.link_clicks||0)}),{spend:0,impr:0,reach:0,clk:0});
+  return{...t,cpm:t.impr>0?(t.spend/t.impr)*1000:null,freq:t.reach>0?t.impr/t.reach:null};
+}
+
+/* ── COUNTER ── */
+function count(el,target,pre='',dec=0,dur=800){
+  const s=performance.now();
+  (function f(now){
+    const p=Math.min((now-s)/dur,1),e=1-Math.pow(1-p,3),v=e*target;
+    el.textContent=pre+(dec>0?v.toLocaleString('en-AU',{minimumFractionDigits:dec,maximumFractionDigits:dec}):Math.floor(v).toLocaleString('en-AU'));
+    if(p<1)requestAnimationFrame(f);
+  })(s);
+}
+
+/* ── ALERTS ── */
+function doAlerts(){
+  G('alertsZone').innerHTML=[
+    {t:'a-warn',i:'⚠',h:'Zero Leads — Awareness Campaign Objectives Detected',b:'Both campaigns run Awareness objectives, not Lead Generation. Zero leads against $205.05 spend is expected behaviour. If leads are intended, review your conversion event and pixel configuration in Ad Set settings.'},
+    {t:'a-info',i:'ℹ',h:'Partial Week — Data Through Thursday Apr 23',b:'Mon–Thu only. Full-week totals will be higher. WoW comparison is unavailable — no prior week data exists as both campaigns launched this week.'},
+    {t:'a-ok',  i:'✓',h:'Audience Freshness Excellent — No Fatigue Detected',b:'All frequencies ≤ 1.15 (fatigue threshold: 3.5). Every impression is reaching a fresh Accounts Center account. No creative refresh needed.'}
+  ].map(a=>`<div class="alert ${a.t}"><span class="a-ico">${a.i}</span><div><div class="a-title">${a.h}</div><div class="a-body">${a.b}</div></div></div>`).join('');
+}
+
+/* ── KPI ── */
+function doKPI(ads){
+  const t=totals(ads);
+  const ks=[
+    {lbl:'Total Spend',  raw:t.spend,    pre:'$',dec:2,ac:'#4F6EF7',s:'Partial week (Mon–Thu)'},
+    {lbl:'Link Clicks',  raw:t.clk,      pre:'', dec:0,ac:'#8B5CF6',s:'Tracked link clicks'},
+    {lbl:'CPM',          raw:t.cpm,      pre:'$',dec:2,ac:'#10B981',s:'Avg cost / 1K impressions'},
+    {lbl:'Reach',        raw:t.reach,    pre:'', dec:0,ac:'#F59E0B',s:'Sum of ad-level reach'},
+    {lbl:'Impressions',  raw:t.impr,     pre:'', dec:0,ac:'#4F6EF7',s:'Total impressions served'}
+  ];
+  const row=G('kpiRow');row.innerHTML='';
+  ks.forEach((k,i)=>{
+    const d=document.createElement('div');
+    d.className='kpi-card';d.style.cssText=`--ac:${k.ac};animation-delay:${i*.07}s`;
+    d.innerHTML=`<div class="kpi-lbl">${k.lbl}</div><div class="kpi-val" id="kv${i}">—</div><div class="kpi-foot"><span class="kpi-s">${k.s}</span><span class="wow">No prior wk</span></div>`;
+    row.appendChild(d);
+  });
+  setTimeout(()=>ks.forEach((k,i)=>count(G('kv'+i),k.raw,k.pre,k.dec)),350);
+}
+
+/* ── CHARTS ── */
+const GR='rgba(255,255,255,.05)',TC={color:'#55556A',font:{family:"'JetBrains Mono',monospace",size:10}},
+      TT={backgroundColor:'#18181F',borderColor:'rgba(255,255,255,.1)',borderWidth:1,titleColor:'#F0F0F5',bodyColor:'#8A8A9A'};
+function doCharts(cs){
+  if(chCPM){chCPM.destroy();chCPM=null}if(chSpnd){chSpnd.destroy();chSpnd=null}
+  const nm=cs.map(c=>trn(c.name,30)),cp=cs.map(c=>+(c.cpm?.toFixed(2)??0)),sp=cs.map(c=>+c.spend.toFixed(2));
+  const tot=sp.reduce((a,b)=>a+b,0);
+  const cl=['rgba(79,110,247,.75)','rgba(139,92,246,.75)'],br=['#4F6EF7','#8B5CF6'];
+  chCPM=new Chart(G('cpmC').getContext('2d'),{type:'bar',data:{labels:nm,datasets:[{label:'CPM',data:cp,backgroundColor:cl,borderColor:br,borderWidth:1,borderRadius:5}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>` $${c.raw.toFixed(2)} CPM`}}},
+      scales:{x:{beginAtZero:true,grid:{color:GR},ticks:{...TC,callback:v=>'$'+v}},y:{grid:{display:false},ticks:{color:'#8A8A9A',font:{family:"'JetBrains Mono',monospace",size:10}}}}}});
+  chSpnd=new Chart(G('spndC').getContext('2d'),{type:'doughnut',data:{labels:nm,datasets:[{data:sp,backgroundColor:cl,borderColor:br,borderWidth:1,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'66%',
+      plugins:{legend:{position:'bottom',labels:{color:'#8A8A9A',font:{family:"'JetBrains Mono',monospace",size:10},padding:14,boxWidth:10,boxHeight:10}},
+        tooltip:{...TT,callbacks:{label:c=>` $${c.raw.toFixed(2)} (${((c.raw/tot)*100).toFixed(1)}%)`}}}}});
+}
+
+/* ── CAMP CARDS ── */
+function doCamps(cs){
+  G('campMeta').textContent=cs.length+' active';
+  G('campGrid').innerHTML=cs.map((c,i)=>`
+    <div class="camp-card" style="animation-delay:${.28+i*.08}s">
+      <div class="camp-hdr"><div class="camp-name">${c.name}</div><span class="badge">Active</span></div>
+      <div class="camp-metrics">
+        <div><div class="cm-lbl">Spend</div><div class="cm-val">${cur(c.spend)}</div><div class="cm-sub">${c.n} ads</div></div>
+        <div><div class="cm-lbl">CPM</div><div class="cm-val">${cur(c.cpm)}</div><div class="cm-sub">per 1K impr.</div></div>
+        <div><div class="cm-lbl">Reach</div><div class="cm-val">${intF(c.reach)}</div><div class="cm-sub">Freq. ${freq(c.freq)}</div></div>
+        <div><div class="cm-lbl">Impressions</div><div class="cm-val">${intF(c.impr)}</div><div class="cm-sub">Total</div></div>
+        <div><div class="cm-lbl">Clicks</div><div class="cm-val">${intF(c.clk)}</div><div class="cm-sub">Link clicks</div></div>
+        <div><div class="cm-lbl">WoW</div><div class="cm-val" style="font-size:13px;color:var(--t3)">—</div><div class="cm-sub">No prior wk</div></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── FILTER ── */
+function fillFilter(ads){
+  const s=G('campF');
+  [...new Set(ads.map(a=>a.campaign_name))].forEach(n=>{
+    if(!Array.from(s.options).find(o=>o.value===n)){const o=document.createElement('option');o.value=n;o.textContent=trn(n,40);s.appendChild(o);}
+  });
+}
+function cClass(v){return v<2.5?'cl':v<3.5?'cm':'ch'}
+
+/* ── TABLE ── */
+function getAds(){return(week==='current'?D.current:D.previous).ads.map(a=>({...a,link_clicks:a.link_clicks??0}))}
+function filt(ads){
+  const q=sq.toLowerCase();
+  return ads.filter(a=>{
+    const ms=!q||[a.campaign_name,a.adset_name,a.ad_name].some(s=>s.toLowerCase().includes(q));
+    const mc=!fc||a.campaign_name===fc;
+    return ms&&mc;
+  }).sort((a,b)=>{
+    const av=a[sc]??(typeof a[sc]==='string'?'':Number.NEGATIVE_INFINITY);
+    const bv=b[sc]??(typeof b[sc]==='string'?'':Number.NEGATIVE_INFINITY);
+    return typeof av==='string'?(sd==='asc'?av.localeCompare(bv):bv.localeCompare(av)):(sd==='asc'?av-bv:bv-av);
+  });
+}
+function doTable(ads){
+  const rows=filt(ads),tot=rows.length,pages=Math.max(1,Math.ceil(tot/PS));
+  if(pg>pages)pg=1;
+  const sl=rows.slice((pg-1)*PS,pg*PS);
+  G('adMeta').textContent=tot+' ads';
+  G('tblBody').innerHTML=sl.length?sl.map(a=>`<tr>
+    <td class="tdim" title="${a.campaign_name}">${trn(a.campaign_name,20)}</td>
+    <td class="tdim" title="${a.adset_name}">${trn(a.adset_name,28)}</td>
+    <td class="tad"  title="${a.ad_name}">${trn(a.ad_name,32)}</td>
+    <td class="r">${cur(a.spend)}</td>
+    <td class="r">${intF(a.impressions)}</td>
+    <td class="r">${intF(a.reach)}</td>
+    <td class="r">${freq(a.frequency)}</td>
+    <td class="r"><span class="cpmbadge ${cClass(a.cpm)}">${cur(a.cpm)}</span></td>
+    <td class="r">${pct(a.ctr)}</td>
+    <td class="r">${a.link_clicks>0?intF(a.link_clicks):'<span style="color:var(--t3)">—</span>'}</td>
+  </tr>`).join(''):`<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--t3)">No ads match your filter.</td></tr>`;
+  document.querySelectorAll('.srt').forEach(th=>{th.classList.remove('sa','sd');if(th.dataset.c===sc)th.classList.add(sd==='asc'?'sa':'sd');});
+  doPag(tot,pages);
+}
+function doPag(tot,pages){
+  const s=(pg-1)*PS+1,e=Math.min(pg*PS,tot);
+  const info=tot===0?'No results':`Showing ${s}–${e} of ${tot} ads`;
+  let b='';for(let p=1;p<=pages;p++)b+=`<button class="pgbtn${p===pg?' active':''}" data-p="${p}">${p}</button>`;
+  G('pagBar').innerHTML=`<span>${info}</span><div class="pag-ctrls">
+    <button class="pgbtn" data-p="${pg-1}" ${pg<=1?'disabled':''}>‹</button>${b}
+    <button class="pgbtn" data-p="${pg+1}" ${pg>=pages?'disabled':''}>›</button></div>`;
+  G('pagBar').querySelectorAll('.pgbtn').forEach(btn=>{
+    btn.addEventListener('click',()=>{const p=parseInt(btn.dataset.p);if(!isNaN(p)&&p>=1&&p<=pages){pg=p;doTable(getAds());}});
+  });
+}
+
+/* ── RENDER ALL ── */
+function renderAll(){
+  const ads=getAds(),cs=camps(ads);
+  doAlerts();doKPI(ads);doCharts(cs);doCamps(cs);fillFilter(ads);doTable(ads);
+}
+
+/* ── EVENTS ── */
+G('wkSel').addEventListener('change',e=>{week=e.target.value;pg=1;renderAll();});
+G('srch').addEventListener('input',e=>{sq=e.target.value;pg=1;doTable(getAds());});
+G('campF').addEventListener('change',e=>{fc=e.target.value;pg=1;doTable(getAds());});
+document.addEventListener('click',e=>{
+  const th=e.target.closest('.srt');
+  if(th){const c=th.dataset.c;sd=(sc===c&&sd==='desc')?'asc':'desc';sc=c;pg=1;doTable(getAds());}
+  const ni=e.target.closest('.nav-item[data-target]');
+  if(ni){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));ni.classList.add('active');G(ni.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+
+/* ── INIT ── */
+renderAll();
+</script>
+</body>
+</html>
